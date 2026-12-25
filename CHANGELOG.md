@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- Add `eks-cluster` and `karpenter`. Neither has been applied to AWS yet.
+
 ## 1.2.0
 
 - Add `openbao-bootstrap` and `openbao-config`.
