@@ -68,3 +68,14 @@ resource "vault_kv_secret_v2" "generated" {
   })
   data_json_wo_version = each.value.revision
 }
+
+resource "vault_kv_secret_v2" "supplied" {
+  for_each = var.supplied_secrets
+
+  mount        = vault_mount.secret.path
+  name         = each.key
+  disable_read = true
+
+  data_json_wo         = jsonencode(var.supplied_values[each.key])
+  data_json_wo_version = each.value.revision
+}
