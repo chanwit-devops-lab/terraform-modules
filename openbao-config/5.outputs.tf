@@ -4,6 +4,6 @@ output "auth_mount_paths" {
 }
 
 output "secret_names" {
-  description = "Generated secrets, without their values."
-  value       = sort(keys(vault_kv_secret_v2.generated))
+  description = "Generated and supplied secrets, without their values."
+  value       = sort(concat(keys(vault_kv_secret_v2.generated), keys(vault_kv_secret_v2.supplied)))
 }

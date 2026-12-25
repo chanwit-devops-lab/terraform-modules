@@ -60,3 +60,46 @@ run "rejects_short_values" {
     generated_secrets = { "devsecops/app" = { values = { key = 8 } } }
   }
 }
+
+run "supplied_secrets_are_not_read_back" {
+  command = plan
+
+  variables {
+    supplied_secrets = { "app-prod/registry" = { revision = 2 } }
+    supplied_values  = { "app-prod/registry" = { token = "example" } }
+  }
+
+  assert {
+    condition     = vault_kv_secret_v2.supplied["app-prod/registry"].disable_read && vault_kv_secret_v2.supplied["app-prod/registry"].data_json_wo_version == 2
+    error_message = "Terraform must write the given revision and never read the value."
+  }
+}
+
+run "rejects_a_supplied_secret_without_a_value" {
+  command         = plan
+  expect_failures = [var.supplied_values]
+
+  variables {
+    supplied_secrets = { "app-prod/registry" = {} }
+  }
+}
+
+run "rejects_an_empty_supplied_value" {
+  command         = plan
+  expect_failures = [var.supplied_values]
+
+  variables {
+    supplied_secrets = { "app-prod/registry" = {} }
+    supplied_values  = { "app-prod/registry" = { token = "" } }
+  }
+}
+
+run "rejects_a_supplied_secret_for_an_unknown_cluster" {
+  command         = plan
+  expect_failures = [var.supplied_secrets]
+
+  variables {
+    supplied_secrets = { "other/registry" = {} }
+    supplied_values  = { "other/registry" = { token = "example" } }
+  }
+}
