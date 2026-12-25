@@ -1,0 +1,11 @@
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars.json
+secrets.auto.tfvars
+*.pem
+*.crt
+*.key
+kubeconfig*
+.DS_Store
