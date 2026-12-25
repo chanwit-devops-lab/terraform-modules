@@ -12,7 +12,7 @@ jobs:
   terraform:
     uses: chanwit-devops-lab/ci-workflows/.github/workflows/terraform.yml@1.0.0
     with:
-      directories: '["kind-cluster", "kind-cluster/examples/basic"]'
+      directories: '["kind-cluster", "kind-cluster/examples/basic", "argocd-bootstrap"]'
 
   secrets:
     uses: chanwit-devops-lab/ci-workflows/.github/workflows/secret-scan.yml@1.0.0
