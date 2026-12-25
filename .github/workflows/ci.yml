@@ -10,9 +10,20 @@ permissions:
 
 jobs:
   terraform:
-    uses: chanwit-devops-lab/ci-workflows/.github/workflows/terraform.yml@1.0.0
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: chanwit-devops-lab/ci-workflows/.github/workflows/terraform.yml@1.2.0
     with:
+      upload_results: ${{ github.event_name == 'push' }}
       directories: '["kind-cluster", "kind-cluster/examples/basic", "argocd-bootstrap", "openbao-bootstrap", "openbao-config"]'
 
   secrets:
-    uses: chanwit-devops-lab/ci-workflows/.github/workflows/secret-scan.yml@1.0.0
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: chanwit-devops-lab/ci-workflows/.github/workflows/secret-scan.yml@1.2.0
+    with:
+      upload_results: ${{ github.event_name == 'push' }}
