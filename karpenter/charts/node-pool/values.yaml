@@ -1,0 +1,6 @@
+clusterName: ""
+nodeRole: ""
+subnetIds: []
+instanceTypes: []
+maxCpu: 0
+tags: {}
