@@ -19,45 +19,18 @@ mock_provider "cloudinit" {}
 mock_provider "null" {}
 
 variables {
-  name               = "unit-test"
-  availability_zones = ["ap-southeast-1a", "ap-southeast-1b", "ap-southeast-1c"]
-  api_allowed_cidrs  = ["203.0.113.10/32"]
+  name              = "unit-test"
+  vpc_id            = "vpc-0123456789abcdef0"
+  subnet_ids        = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
+  api_allowed_cidrs = ["203.0.113.10/32"]
 }
 
-run "defaults" {
+run "joins_the_given_network" {
   command = plan
 
   assert {
-    condition     = length(module.vpc.natgw_ids) == 1
-    error_message = "Expected one shared NAT gateway by default."
-  }
-
-  assert {
-    condition     = length(distinct(concat(local.private_subnets, local.public_subnets))) == 6
-    error_message = "Expected three private and three public subnets with different ranges."
-  }
-
-  assert {
-    condition     = local.private_subnets[0] == "10.40.0.0/19" && local.public_subnets[2] == "10.40.240.0/21"
-    error_message = "Subnet ranges changed. That would replace the subnets of a running cluster."
-  }
-
-  assert {
-    condition     = local.discovery_tag["karpenter.sh/discovery"] == "unit-test"
-    error_message = "Karpenter finds the network by this tag."
-  }
-}
-
-run "one_nat_gateway_per_zone" {
-  command = plan
-
-  variables {
-    nat_gateway_per_zone = true
-  }
-
-  assert {
-    condition     = length(module.vpc.natgw_ids) == 3
-    error_message = "Expected a NAT gateway in each of the three zones."
+    condition     = output.name == "unit-test"
+    error_message = "Consumers look the cluster up by this name."
   }
 }
 
@@ -69,18 +42,10 @@ run "rejects_a_public_api_server" {
   }
 }
 
-run "rejects_a_single_zone" {
+run "rejects_a_single_subnet" {
   command         = plan
-  expect_failures = [var.availability_zones]
+  expect_failures = [var.subnet_ids]
   variables {
-    availability_zones = ["ap-southeast-1a"]
-  }
-}
-
-run "rejects_a_small_network" {
-  command         = plan
-  expect_failures = [var.vpc_cidr]
-  variables {
-    vpc_cidr = "10.40.0.0/24"
+    subnet_ids = ["subnet-0123456789abcdef0"]
   }
 }

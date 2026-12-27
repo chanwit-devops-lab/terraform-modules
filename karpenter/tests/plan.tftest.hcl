@@ -14,8 +14,16 @@ mock_provider "aws" {
   }
 }
 
+mock_provider "helm" {}
+
 variables {
-  cluster_name = "unit-test"
+  cluster_name  = "unit-test"
+  subnet_ids    = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
+  chart_version = "1.16.0"
+  nodes = {
+    instance_types = ["m7i-flex.large"]
+    max_cpu        = 4
+  }
 }
 
 run "names_follow_the_cluster" {
@@ -23,7 +31,24 @@ run "names_follow_the_cluster" {
 
   assert {
     condition     = output.queue_name == "unit-test-karpenter" && output.node_iam_role_name == "unit-test-karpenter-node"
-    error_message = "The Karpenter chart and EC2NodeClass refer to these names."
+    error_message = "AWS and the cluster refer to these names."
+  }
+}
+
+run "destroy_waits_for_the_nodes" {
+  command = plan
+
+  assert {
+    condition     = helm_release.node_pool.wait && helm_release.node_pool.timeout >= 1200
+    error_message = "Destroy must wait for Karpenter's nodes, or they keep running and keep costing money."
+  }
+}
+
+run "rejects_no_subnets" {
+  command         = plan
+  expect_failures = [var.subnet_ids]
+  variables {
+    subnet_ids = []
   }
 }
 

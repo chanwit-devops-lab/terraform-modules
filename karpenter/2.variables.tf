@@ -17,6 +17,34 @@ variable "service_account" {
   default = {}
 }
 
+variable "subnet_ids" {
+  description = "Private subnets for the nodes Karpenter creates."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.subnet_ids) >= 1
+    error_message = "List at least one subnet."
+  }
+}
+
+variable "chart_version" {
+  description = "Karpenter chart version."
+  type        = string
+}
+
+variable "nodes" {
+  description = "What Karpenter may add. max_cpu caps the vCPUs of all its nodes together."
+  type = object({
+    instance_types = list(string)
+    max_cpu        = number
+  })
+
+  validation {
+    condition     = length(var.nodes.instance_types) >= 1 && var.nodes.max_cpu > 0
+    error_message = "List at least one instance type and set max_cpu above 0."
+  }
+}
+
 variable "tags" {
   description = "Tags for every resource."
   type        = map(string)

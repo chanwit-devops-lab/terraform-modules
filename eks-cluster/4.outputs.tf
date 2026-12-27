@@ -1,6 +1,7 @@
 output "name" {
-  description = "Cluster name."
+  description = "Cluster name. Ready once the nodes and add-ons are, so whatever uses it is created after them and destroyed before them."
   value       = module.eks.cluster_name
+  depends_on  = [module.eks]
 }
 
 output "endpoint" {
@@ -11,14 +12,4 @@ output "endpoint" {
 output "cluster_ca_certificate" {
   description = "CA of the API server (PEM)."
   value       = base64decode(module.eks.cluster_certificate_authority_data)
-}
-
-output "vpc_id" {
-  description = "VPC of the cluster."
-  value       = module.vpc.vpc_id
-}
-
-output "private_subnet_ids" {
-  description = "Subnets the nodes run in."
-  value       = module.vpc.private_subnets
 }

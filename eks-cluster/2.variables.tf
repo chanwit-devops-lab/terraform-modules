@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Cluster name. Also names the VPC."
+  description = "Cluster name."
   type        = string
 
   validation {
@@ -19,24 +19,18 @@ variable "kubernetes_version" {
   }
 }
 
-variable "vpc_cidr" {
-  description = "Address range of the VPC."
+variable "vpc_id" {
+  description = "Existing VPC the cluster joins."
   type        = string
-  default     = "10.40.0.0/16"
-
-  validation {
-    condition     = can(cidrhost(var.vpc_cidr, 0)) && try(tonumber(split("/", var.vpc_cidr)[1]) <= 18, false)
-    error_message = "vpc_cidr must be a valid IPv4 range of /18 or larger."
-  }
 }
 
-variable "availability_zones" {
-  description = "Zones to spread the nodes over."
+variable "subnet_ids" {
+  description = "Private subnets for the control plane and the nodes, in at least 2 zones."
   type        = list(string)
 
   validation {
-    condition     = length(var.availability_zones) >= 2 && length(var.availability_zones) <= 3
-    error_message = "EKS needs at least 2 zones, and this module supports up to 3."
+    condition     = length(var.subnet_ids) >= 2
+    error_message = "EKS needs subnets in at least 2 zones. If the list comes from a lookup, check the network name and the subnet tags."
   }
 }
 
@@ -48,12 +42,6 @@ variable "api_allowed_cidrs" {
     condition     = length(var.api_allowed_cidrs) > 0 && alltrue([for c in var.api_allowed_cidrs : can(cidrhost(c, 0)) && !endswith(c, "/0")])
     error_message = "List at least one valid range. Opening the API server to the whole internet is not allowed."
   }
-}
-
-variable "nat_gateway_per_zone" {
-  description = "Create a NAT gateway in every zone instead of one. Survives losing a zone, and each gateway costs money every hour."
-  type        = bool
-  default     = false
 }
 
 variable "system_nodes" {

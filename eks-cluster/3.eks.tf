@@ -4,8 +4,8 @@ module "eks" {
   name               = var.name
   kubernetes_version = var.kubernetes_version
 
-  vpc_id     = module.vpc.vpc_id
-  subnet_ids = module.vpc.private_subnets
+  vpc_id     = var.vpc_id
+  subnet_ids = var.subnet_ids
 
   endpoint_public_access       = true
   endpoint_public_access_cidrs = var.api_allowed_cidrs
@@ -41,6 +41,7 @@ module "eks" {
     }
   }
 
-  node_security_group_tags = local.discovery_tag
+  # Karpenter gives its nodes the security group with this tag.
+  node_security_group_tags = { "karpenter.sh/discovery" = var.name }
   tags                     = var.tags
 }
